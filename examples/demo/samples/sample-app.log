@@ -1,0 +1,3 @@
+2026-06-28T15:00:01Z INFO  server started on :3000
+2026-06-28T15:00:02Z DEBUG listing samples
+2026-06-28T15:00:03Z INFO  GET /api/files/object?key=sample-image.png 200

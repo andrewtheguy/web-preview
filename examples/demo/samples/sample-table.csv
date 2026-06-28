@@ -1,0 +1,4 @@
+key,name,type
+sample-image.png,sample-image.png,image
+sample-audio.wav,sample-audio.wav,audio
+sample-video.mp4,sample-video.mp4,video

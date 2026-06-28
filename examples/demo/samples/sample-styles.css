@@ -1,0 +1,4 @@
+/* CSS */
+:root { --accent: #4f46e5; }
+.preview { display: flex; gap: 1rem; color: var(--accent); }
+.preview:hover { opacity: 0.9; }

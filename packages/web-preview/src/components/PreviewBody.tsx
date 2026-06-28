@@ -6,8 +6,9 @@ import { Spinner } from './ui/spinner';
 import { Checkbox } from './ui/checkbox';
 import { Label } from './ui/label';
 import type { EmbedType, PreviewItem } from '../types';
-import { getHighlightLanguage, isJsonFile } from '../utils/previewUtils';
+import { getHighlightLanguage, isJsonFile, isMarkdownFile } from '../utils/previewUtils';
 import { TextPreview } from './TextPreview';
+import { MarkdownPreview } from './MarkdownPreview';
 
 const cleanupIframe = (iframe: HTMLIFrameElement | null) => {
   if (!iframe) return;
@@ -52,6 +53,7 @@ export function PreviewBody({
 }: PreviewBodyProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [prettyJson, setPrettyJson] = useState(true);
+  const [renderMarkdown, setRenderMarkdown] = useState(true);
   const [prevItemId, setPrevItemId] = useState<string | undefined>(
     item ? `${item.key}::${item.versionId ?? ''}` : undefined
   );
@@ -59,6 +61,7 @@ export function PreviewBody({
   if (itemId !== prevItemId) {
     setPrevItemId(itemId);
     setPrettyJson(true);
+    setRenderMarkdown(true);
   }
 
   useEffect(() => {
@@ -74,6 +77,8 @@ export function PreviewBody({
 
   const showJsonToggle =
     embedType === 'text' && item != null && isJsonFile(item.name) && textContent !== null;
+  const showMarkdownToggle =
+    embedType === 'text' && item != null && isMarkdownFile(item.name) && textContent !== null;
 
   const { displayedText, jsonError } = useMemo(() => {
     if (textContent === null) {
@@ -138,6 +143,9 @@ export function PreviewBody({
             <Spinner size="lg" />
           </div>
         );
+      }
+      if (item && isMarkdownFile(item.name) && renderMarkdown) {
+        return <MarkdownPreview content={displayedText} />;
       }
       const language = item ? getHighlightLanguage(item.name) : undefined;
       return (
@@ -226,6 +234,18 @@ export function PreviewBody({
           />
           <Label htmlFor="preview-pretty-json" className="cursor-pointer text-sm font-normal">
             Pretty format
+          </Label>
+        </div>
+      )}
+      {showMarkdownToggle && (
+        <div className="flex items-center gap-2 px-4 sm:px-6 py-2 border-b shrink-0">
+          <Checkbox
+            id="preview-render-markdown"
+            checked={renderMarkdown}
+            onCheckedChange={(checked) => setRenderMarkdown(checked === true)}
+          />
+          <Label htmlFor="preview-render-markdown" className="cursor-pointer text-sm font-normal">
+            Render markdown
           </Label>
         </div>
       )}

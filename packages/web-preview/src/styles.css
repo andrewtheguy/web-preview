@@ -42,3 +42,134 @@
     border-color: var(--color-border);
   }
 }
+
+/*
+ * Styles for rendered Markdown (MarkdownPreview). Tailwind's preflight strips
+ * default heading/list/quote styling, so restore a readable "prose" baseline
+ * scoped to .wp-markdown. Fenced code keeps the highlight.js github theme.
+ */
+@layer components {
+  .wp-markdown {
+    color: var(--color-foreground);
+    line-height: 1.65;
+    word-wrap: break-word;
+  }
+  .wp-markdown > :first-child {
+    margin-top: 0;
+  }
+  .wp-markdown > :last-child {
+    margin-bottom: 0;
+  }
+  .wp-markdown h1,
+  .wp-markdown h2,
+  .wp-markdown h3,
+  .wp-markdown h4,
+  .wp-markdown h5,
+  .wp-markdown h6 {
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 1.5em 0 0.5em;
+  }
+  .wp-markdown h1 {
+    font-size: 1.6em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .wp-markdown h2 {
+    font-size: 1.35em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .wp-markdown h3 {
+    font-size: 1.15em;
+  }
+  .wp-markdown h4 {
+    font-size: 1em;
+  }
+  .wp-markdown p,
+  .wp-markdown ul,
+  .wp-markdown ol,
+  .wp-markdown blockquote,
+  .wp-markdown table,
+  .wp-markdown pre {
+    margin: 0 0 1em;
+  }
+  .wp-markdown ul,
+  .wp-markdown ol {
+    padding-left: 1.5em;
+  }
+  .wp-markdown ul {
+    list-style: disc;
+  }
+  .wp-markdown ol {
+    list-style: decimal;
+  }
+  .wp-markdown li {
+    margin: 0.25em 0;
+  }
+  .wp-markdown li > ul,
+  .wp-markdown li > ol {
+    margin: 0.25em 0;
+  }
+  .wp-markdown a {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+  .wp-markdown blockquote {
+    padding: 0 1em;
+    color: var(--color-muted-foreground);
+    border-left: 0.25em solid var(--color-border);
+  }
+  .wp-markdown hr {
+    height: 1px;
+    margin: 1.5em 0;
+    border: 0;
+    background: var(--color-border);
+  }
+  .wp-markdown img {
+    max-width: 100%;
+  }
+  /* Inline code */
+  .wp-markdown code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.875em;
+    padding: 0.15em 0.35em;
+    border-radius: 0.25rem;
+    background: var(--color-muted);
+  }
+  /* Fenced code block: let the highlight.js theme paint, drop inline padding/bg */
+  .wp-markdown pre {
+    padding: 1em;
+    overflow: auto;
+    border-radius: var(--radius);
+    background: var(--color-muted);
+  }
+  .wp-markdown pre code {
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    font-size: 0.85em;
+  }
+  .wp-markdown table {
+    border-collapse: collapse;
+    display: block;
+    overflow-x: auto;
+  }
+  .wp-markdown th,
+  .wp-markdown td {
+    padding: 0.4em 0.75em;
+    border: 1px solid var(--color-border);
+  }
+  .wp-markdown th {
+    font-weight: 600;
+    background: var(--color-muted);
+  }
+  /* GFM task lists */
+  .wp-markdown input[type='checkbox'] {
+    margin-right: 0.4em;
+  }
+  .wp-markdown li:has(> input[type='checkbox']) {
+    list-style: none;
+    margin-left: -1.5em;
+  }
+}

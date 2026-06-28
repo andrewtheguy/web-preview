@@ -174,3 +174,8 @@ export function getHighlightLanguage(filename: string): string | undefined {
 export function isJsonFile(filename: string): boolean {
   return getFileExtension(filename) === 'json';
 }
+
+export function isMarkdownFile(filename: string): boolean {
+  const ext = getFileExtension(filename);
+  return ext === 'md' || ext === 'markdown';
+}

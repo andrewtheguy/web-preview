@@ -1,0 +1,9 @@
+# YAML
+service: web-preview-demo
+server:
+  port: 3000
+  routes:
+    - /
+    - /api/files/list
+    - /api/files/object
+features: [text, image, audio, video, pdf]

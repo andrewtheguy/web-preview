@@ -1,0 +1,3 @@
+Plain text notes
+================
+Anything without a recognized code extension still previews as text.

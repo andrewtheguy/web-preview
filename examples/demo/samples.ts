@@ -1,7 +1,13 @@
 /**
- * Generates an exhaustive set of TEXT/CODE sample files into ./samples on first
- * run, so the demo can show every text preview the library supports (all
- * syntax-highlighted languages, config/text formats, and special filenames).
+ * Generates the TEXT/CODE sample files into ./samples, so the demo can show
+ * every text preview the library supports (all syntax-highlighted languages,
+ * config/text formats, and special filenames).
+ *
+ * Naming: extension-bearing fixtures are prefixed with `sample-` so they read
+ * clearly as demo artifacts. Special filenames recognized by the library
+ * (Dockerfile, Makefile, LICENSE, .gitignore, .editorconfig, .env) keep their
+ * exact names — renaming them would make them "unsupported" — but their content
+ * mentions "sample".
  *
  * Binary media (images, audio, video, PDF) lives in ./media as committed real
  * files — those cannot be reproducibly synthesized without codecs. See README.
@@ -15,13 +21,35 @@ import { join } from 'node:path';
 // in the library classify each one as intended.
 const TEXT_SAMPLES: Record<string, string> = {
   // --- syntax-highlighted languages ---------------------------------------
-  'readme.md': [
+  'sample.md': [
     '# web-preview demo',
     '',
-    'This Markdown file is streamed by the demo backend and rendered inline.',
+    'This Markdown file is streamed by the demo backend. Toggle the',
+    '**Render markdown** checkbox to switch between the rendered view and the',
+    'raw syntax-highlighted source.',
+    '',
+    '## Features',
     '',
     '- text & code with syntax highlighting',
     '- images, audio, video, PDF',
+    '- ~~plain text only~~ now with **rendered GitHub-flavored markdown**',
+    '',
+    '### Task list',
+    '',
+    '- [x] stream bytes with Range support',
+    '- [x] render markdown',
+    '- [ ] your next idea',
+    '',
+    '### Supported preview types',
+    '',
+    '| Type  | Example extensions          |',
+    '| ----- | --------------------------- |',
+    '| Image | png, jpg, gif, webp, svg    |',
+    '| Audio | mp3, wav, flac, ogg, opus   |',
+    '| Video | mp4, webm, ogv, mov         |',
+    '| Docs  | pdf, md                     |',
+    '',
+    '### Code',
     '',
     '```ts',
     "import { createHttpAdapter } from '@andrewtheguy/web-preview';",
@@ -30,22 +58,24 @@ const TEXT_SAMPLES: Record<string, string> = {
     '',
     '> The browser never touches storage directly — the server streams the bytes.',
     '',
+    'See the [backend contract](https://github.com/andrewtheguy/web-preview) for details.',
+    '',
   ].join('\n'),
 
-  'example.ts': `// TypeScript
+  'sample-example.ts': `// TypeScript
 import { createHttpAdapter, type PreviewItem } from '@andrewtheguy/web-preview';
 
 const adapter = createHttpAdapter({ baseUrl: '/api/files' });
 
 export async function loadReadme(): Promise<string> {
-  return adapter.getObjectText('readme.md');
+  return adapter.getObjectText('sample.md');
 }
 
-const items: PreviewItem[] = [{ key: 'readme.md', name: 'readme.md' }];
+const items: PreviewItem[] = [{ key: 'sample.md', name: 'sample.md' }];
 console.log(items.map((i) => i.name));
 `,
 
-  'example.tsx': `// TSX
+  'sample-example.tsx': `// TSX
 import { useState } from 'react';
 
 export function Counter({ start = 0 }: { start?: number }) {
@@ -54,7 +84,7 @@ export function Counter({ start = 0 }: { start?: number }) {
 }
 `,
 
-  'example.js': `// JavaScript
+  'sample-example.js': `// JavaScript
 const primes = [2, 3, 5, 7, 11, 13];
 const odd = primes.filter((n) => n % 2 !== 0);
 console.log('odd primes:', odd);
@@ -64,13 +94,13 @@ export function greet(name = 'world') {
 }
 `,
 
-  'example.jsx': `// JSX
+  'sample-example.jsx': `// JSX
 export function Hello({ name }) {
   return <h1 className="title">Hello, {name}!</h1>;
 }
 `,
 
-  'data.json': JSON.stringify(
+  'sample-data.json': JSON.stringify(
     {
       library: '@andrewtheguy/web-preview',
       kind: 'server-assisted in-browser preview',
@@ -81,13 +111,13 @@ export function Hello({ name }) {
     2,
   ),
 
-  'data.jsonl': [
-    '{"event":"open","key":"readme.md"}',
-    '{"event":"open","key":"image.png"}',
-    '{"event":"download","key":"video.mp4"}',
+  'sample-data.jsonl': [
+    '{"event":"open","key":"sample.md"}',
+    '{"event":"open","key":"sample-image.png"}',
+    '{"event":"download","key":"sample-video.mp4"}',
   ].join('\n'),
 
-  'example.py': `# Python
+  'sample-example.py': `# Python
 from dataclasses import dataclass
 
 
@@ -102,10 +132,10 @@ def previewable(name: str) -> bool:
 
 
 if __name__ == "__main__":
-    print([previewable(n) for n in ("a.png", "b.zip")])
+    print([previewable(n) for n in ("sample-a.png", "b.zip")])
 `,
 
-  'config.yaml': `# YAML
+  'sample-config.yaml': `# YAML
 service: web-preview-demo
 server:
   port: 3000
@@ -116,21 +146,21 @@ server:
 features: [text, image, audio, video, pdf]
 `,
 
-  'config.yml': `# YAML (.yml)
+  'sample-config.yml': `# YAML (.yml)
 enabled: true
 limits:
   textPreviewBytes: 2097152
 `,
 
-  'data.xml': `<?xml version="1.0" encoding="UTF-8"?>
+  'sample-data.xml': `<?xml version="1.0" encoding="UTF-8"?>
 <previews>
-  <item type="image">image.png</item>
-  <item type="audio">audio.wav</item>
-  <item type="video">video.mp4</item>
+  <item type="image">sample-image.png</item>
+  <item type="audio">sample-audio.wav</item>
+  <item type="video">sample-video.mp4</item>
 </previews>
 `,
 
-  'page.html': `<!doctype html>
+  'sample-page.html': `<!doctype html>
 <html lang="en">
   <head><title>Sample</title></head>
   <body>
@@ -140,13 +170,13 @@ limits:
 </html>
 `,
 
-  'styles.css': `/* CSS */
+  'sample-styles.css': `/* CSS */
 :root { --accent: #4f46e5; }
 .preview { display: flex; gap: 1rem; color: var(--accent); }
 .preview:hover { opacity: 0.9; }
 `,
 
-  'query.sql': `-- SQL
+  'sample-query.sql': `-- SQL
 SELECT key, name, size
 FROM objects
 WHERE content_type LIKE 'image/%'
@@ -154,7 +184,7 @@ ORDER BY size DESC
 LIMIT 10;
 `,
 
-  'script.sh': `#!/usr/bin/env bash
+  'sample-script.sh': `#!/usr/bin/env bash
 # Bash
 set -euo pipefail
 for f in samples/*; do
@@ -162,33 +192,24 @@ for f in samples/*; do
 done
 `,
 
-  Dockerfile: `# Dockerfile
-FROM oven/bun:1 AS base
-WORKDIR /app
-COPY package.json ./
-RUN bun install
-COPY . .
-CMD ["bun", "run", "examples/demo/server.ts"]
-`,
-
   // --- plain text / config (no highlighting, still text previews) ----------
-  'notes.txt': `Plain text notes
+  'sample-notes.txt': `Plain text notes
 ================
 Anything without a recognized code extension still previews as text.
 `,
 
-  'app.log': `2026-06-28T15:00:01Z INFO  server started on :3000
+  'sample-app.log': `2026-06-28T15:00:01Z INFO  server started on :3000
 2026-06-28T15:00:02Z DEBUG listing samples
-2026-06-28T15:00:03Z INFO  GET /api/files/object?key=image.png 200
+2026-06-28T15:00:03Z INFO  GET /api/files/object?key=sample-image.png 200
 `,
 
-  'table.csv': `key,name,type
-image.png,image.png,image
-audio.wav,audio.wav,audio
-video.mp4,video.mp4,video
+  'sample-table.csv': `key,name,type
+sample-image.png,sample-image.png,image
+sample-audio.wav,sample-audio.wav,audio
+sample-video.mp4,sample-video.mp4,video
 `,
 
-  'config.toml': `# TOML
+  'sample-config.toml': `# TOML
 [server]
 port = 3000
 
@@ -196,19 +217,14 @@ port = 3000
 preview = ["text", "image", "audio", "video", "pdf"]
 `,
 
-  'settings.ini': `; INI
+  'sample-settings.ini': `; INI
 [server]
 port = 3000
 host = localhost
 `,
 
-  '.env': `# dotenv
-PORT=3000
-PUBLIC_BASE_URL=/api/files
-`,
-
   // --- other languages recognized as text (no dedicated highlighter) -------
-  'main.go': `package main
+  'sample-main.go': `package main
 
 import "fmt"
 
@@ -217,14 +233,24 @@ func main() {
 }
 `,
 
-  'lib.rs': `// Rust
+  'sample-lib.rs': `// Rust
 pub fn previewable(ext: &str) -> bool {
     matches!(ext, "png" | "md" | "wav" | "pdf")
 }
 `,
 
-  // --- special filenames (PREVIEWABLE_FILENAMES) ---------------------------
-  Makefile: `# Makefile
+  // --- special filenames (PREVIEWABLE_FILENAMES): keep the exact name so the
+  //     library still recognizes them; the word "sample" lives in the content.
+  Dockerfile: `# sample Dockerfile for the web-preview demo
+FROM oven/bun:1 AS base
+WORKDIR /app
+COPY package.json ./
+RUN bun install
+COPY . .
+CMD ["bun", "run", "examples/demo/server.ts"]
+`,
+
+  Makefile: `# sample Makefile for the web-preview demo
 .PHONY: dev build
 dev:
 \tbun run dev
@@ -232,20 +258,26 @@ build:
 \tbun run build
 `,
 
-  LICENSE: `MIT License
+  LICENSE: `MIT License (sample)
 
 Copyright (c) 2026
 
 Permission is hereby granted, free of charge, to any person obtaining a copy...
 `,
 
-  '.gitignore': `node_modules
-dist
-samples/
-*.log
+  '.env': `# sample dotenv
+PORT=3000
+PUBLIC_BASE_URL=/api/files
 `,
 
-  '.editorconfig': `root = true
+  '.gitignore': `# sample .gitignore
+node_modules
+dist
+.DS_Store
+`,
+
+  '.editorconfig': `# sample editorconfig
+root = true
 
 [*]
 indent_style = space

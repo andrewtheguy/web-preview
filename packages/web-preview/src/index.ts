@@ -27,6 +27,7 @@ export {
 } from './components/PreviewPanel';
 export { PreviewBody, type PreviewBodyProps } from './components/PreviewBody';
 export { TextPreview } from './components/TextPreview';
+export { MarkdownPreview } from './components/MarkdownPreview';
 
 // Utilities (file-type detection, MIME mapping, highlight language resolution)
 export {
@@ -35,6 +36,7 @@ export {
   getMimeType,
   getHighlightLanguage,
   isJsonFile,
+  isMarkdownFile,
   type PreviewabilityResult,
   TEXT_EXTENSIONS,
   IMAGE_EXTENSIONS,

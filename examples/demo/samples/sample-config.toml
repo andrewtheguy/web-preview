@@ -1,0 +1,6 @@
+# TOML
+[server]
+port = 3000
+
+[features]
+preview = ["text", "image", "audio", "video", "pdf"]

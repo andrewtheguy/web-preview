@@ -1,0 +1,4 @@
+# YAML (.yml)
+enabled: true
+limits:
+  textPreviewBytes: 2097152

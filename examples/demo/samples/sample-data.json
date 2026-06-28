@@ -1,0 +1,20 @@
+{
+  "library": "@andrewtheguy/web-preview",
+  "kind": "server-assisted in-browser preview",
+  "supports": [
+    "text",
+    "image",
+    "audio",
+    "video",
+    "pdf"
+  ],
+  "nested": {
+    "ok": true,
+    "count": 3,
+    "items": [
+      "a",
+      "b",
+      "c"
+    ]
+  }
+}
