@@ -3,7 +3,23 @@
   "configVersion": 1,
   "workspaces": {
     "": {
+      "name": "web-preview-monorepo",
+      "devDependencies": {
+        "@biomejs/biome": "2.4.15",
+      },
+    },
+    "examples/demo": {
+      "name": "@andrewtheguy/web-preview-demo",
+      "version": "0.0.0",
+      "dependencies": {
+        "@andrewtheguy/web-preview": "workspace:*",
+        "react": "^19.2.0",
+        "react-dom": "^19.2.0",
+      },
+    },
+    "packages/web-preview": {
       "name": "@andrewtheguy/web-preview",
+      "version": "0.0.1",
       "dependencies": {
         "@radix-ui/react-checkbox": "^1.3.3",
         "@radix-ui/react-dropdown-menu": "^2.1.16",
@@ -35,6 +51,10 @@
     },
   },
   "packages": {
+    "@andrewtheguy/web-preview": ["@andrewtheguy/web-preview@workspace:packages/web-preview"],
+
+    "@andrewtheguy/web-preview-demo": ["@andrewtheguy/web-preview-demo@workspace:examples/demo"],
+
     "@biomejs/biome": ["@biomejs/biome@2.4.15", "", { "optionalDependencies": { "@biomejs/cli-darwin-arm64": "2.4.15", "@biomejs/cli-darwin-x64": "2.4.15", "@biomejs/cli-linux-arm64": "2.4.15", "@biomejs/cli-linux-arm64-musl": "2.4.15", "@biomejs/cli-linux-x64": "2.4.15", "@biomejs/cli-linux-x64-musl": "2.4.15", "@biomejs/cli-win32-arm64": "2.4.15", "@biomejs/cli-win32-x64": "2.4.15" }, "bin": { "biome": "bin/biome" } }, "sha512-j5VH3a/h/HXTKBM50MDMxRCzkeLv9S2XJcW2WgnZT1+xyisi+0bISrXR82gCX+8S9lvK0skEvHJRN+3Ktr2hlw=="],
 
     "@biomejs/cli-darwin-arm64": ["@biomejs/cli-darwin-arm64@2.4.15", "", { "os": "darwin", "cpu": "arm64" }, "sha512-rF3PPqLq1yoST79zaQbDjVJwsuIeci/O+9bgNmC5QpgOqz6aqYuzA4abyAGx+mgyiDXn4A049xAN8gijbuR1Qg=="],

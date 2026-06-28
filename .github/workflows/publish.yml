@@ -23,7 +23,7 @@ jobs:
             echo "jq is required but not installed" >&2
             exit 1
           fi
-          version=$(jq -r '.version' package.json)
+          version=$(jq -r '.version' packages/web-preview/package.json)
           if [ -z "$version" ] || [ "$version" = "null" ]; then
             echo "Failed to extract version from package.json" >&2
             exit 1
@@ -57,11 +57,12 @@ jobs:
       - run: bun run build
 
       - run: bun pm pack
+        working-directory: packages/web-preview
 
       - uses: actions/upload-artifact@v4
         with:
           name: npm-pkg
-          path: "*.tgz"
+          path: "packages/web-preview/*.tgz"
           if-no-files-found: error
 
   publish:
