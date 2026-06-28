@@ -10,7 +10,7 @@
   ],
   "scripts": {
     "build": "bun run --filter '@andrewtheguy/web-preview' build",
-    "typecheck": "bun run --filter '@andrewtheguy/web-preview' typecheck",
+    "typecheck": "bun run --filter '*' typecheck",
     "lint": "biome lint .",
     "dev": "bun run --filter '@andrewtheguy/web-preview-demo' dev"
   },

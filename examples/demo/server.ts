@@ -9,34 +9,52 @@
  * Run: bun run dev   (after `bun run build` at the repo root)
  */
 import { statSync } from 'node:fs';
-import { basename, join, resolve, sep } from 'node:path';
+import { basename, resolve, sep } from 'node:path';
 import index from './index.html';
-import { ensureSamples, listSamples } from './samples';
+import { ensureSamples, listDir } from './samples';
 
+// Two served roots: committed real media + generated text/code fixtures.
+const MEDIA_DIR = resolve(import.meta.dir, 'media');
 const SAMPLES_DIR = ensureSamples(resolve(import.meta.dir, 'samples'));
+const ROOTS = [MEDIA_DIR, SAMPLES_DIR];
 
-// Minimal extension -> Content-Type map for inline rendering.
+// Extension -> Content-Type. Mirrors the library's getMimeType() so downloads
+// (disposition=attachment, which carries no contentType override) get the right
+// type. For inline media the UI sends a validated `contentType` param anyway.
 const MIME_BY_EXT: Record<string, string> = {
-  '.md': 'text/markdown',
-  '.txt': 'text/plain',
-  '.ts': 'text/plain',
-  '.js': 'text/plain',
-  '.json': 'application/json',
-  '.csv': 'text/plain',
-  '.html': 'text/plain',
-  '.xml': 'text/plain',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.webp': 'image/webp',
-  '.svg': 'image/svg+xml',
-  '.pdf': 'application/pdf',
-  '.wav': 'audio/wav',
-  '.mp3': 'audio/mpeg',
-  '.ogg': 'audio/ogg',
-  '.mp4': 'video/mp4',
-  '.webm': 'video/webm',
+  // images
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  svg: 'image/svg+xml',
+  bmp: 'image/bmp',
+  ico: 'image/x-icon',
+  // video
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+  ogv: 'video/ogg',
+  mov: 'video/quicktime',
+  // audio
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  flac: 'audio/flac',
+  aac: 'audio/aac',
+  m4a: 'audio/mp4',
+  ogg: 'audio/ogg',
+  oga: 'audio/ogg',
+  opus: 'audio/opus',
+  // pdf
+  pdf: 'application/pdf',
+  // common text
+  md: 'text/markdown; charset=utf-8',
+  txt: 'text/plain; charset=utf-8',
+  csv: 'text/plain; charset=utf-8',
+  json: 'application/json',
+  xml: 'text/plain; charset=utf-8',
+  html: 'text/plain; charset=utf-8',
+  css: 'text/css; charset=utf-8',
 };
 
 const CONTENT_TYPE_SHAPE = /^[\w.+-]+\/[\w.+-]+$/;
@@ -50,16 +68,24 @@ function json(body: unknown, status = 200): Response {
 
 function extOf(name: string): string {
   const dot = name.lastIndexOf('.');
-  return dot === -1 ? '' : name.slice(dot).toLowerCase();
+  return dot === -1 ? '' : name.slice(dot + 1).toLowerCase();
 }
 
-/** Resolve a client key to an absolute path inside SAMPLES_DIR, or null if it escapes. */
-function safePath(key: string): string | null {
-  const candidate = resolve(SAMPLES_DIR, key);
-  if (candidate !== SAMPLES_DIR && !candidate.startsWith(SAMPLES_DIR + sep)) {
-    return null;
+/**
+ * Resolve a client key to an existing file inside one of the served roots, or
+ * null if it escapes every root or matches no file. Guards against traversal.
+ */
+function resolveKey(key: string): string | null {
+  for (const root of ROOTS) {
+    const candidate = resolve(root, key);
+    if (candidate !== root && !candidate.startsWith(root + sep)) continue;
+    try {
+      if (statSync(candidate).isFile()) return candidate;
+    } catch {
+      // not in this root; try the next
+    }
   }
-  return candidate;
+  return null;
 }
 
 function contentDisposition(disposition: string | null, name: string): string | null {
@@ -79,18 +105,17 @@ function serveObject(req: Request): Response {
   const key = url.searchParams.get('key');
   if (!key) return json({ error: 'missing required query param: key' }, 400);
 
-  const path = safePath(key);
-  if (!path) return json({ error: 'invalid key' }, 400);
+  // Reject keys that would escape every served root (path traversal).
+  const escapesAll = ROOTS.every((root) => {
+    const c = resolve(root, key);
+    return c !== root && !c.startsWith(root + sep);
+  });
+  if (escapesAll) return json({ error: 'invalid key' }, 400);
 
-  let size: number;
-  try {
-    const stat = statSync(path);
-    if (!stat.isFile()) return json({ error: 'not found' }, 404);
-    size = stat.size;
-  } catch {
-    return json({ error: 'not found' }, 404);
-  }
+  const path = resolveKey(key);
+  if (!path) return json({ error: 'not found' }, 404);
 
+  const size = statSync(path).size;
   const name = basename(path);
 
   // 1. Content-Type: validated client override > extension map > octet-stream.
@@ -154,17 +179,24 @@ const server = Bun.serve({
   development: true,
   routes: {
     '/': index,
-    '/api/files/list': () =>
-      json(
-        listSamples(SAMPLES_DIR).map((name) => ({
+    '/api/files/list': () => {
+      const seen = new Set<string>();
+      const files = ROOTS.flatMap((root) =>
+        listDir(root).map((name) => ({ name, root })),
+      )
+        .filter(({ name }) => (seen.has(name) ? false : seen.add(name)))
+        .map(({ name, root }) => ({
           key: name,
           name,
-          size: statSync(join(SAMPLES_DIR, name)).size,
-        })),
-      ),
+          size: statSync(resolve(root, name)).size,
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      return json(files);
+    },
     '/api/files/object': (req) => serveObject(req),
   },
 });
 
 console.log(`web-preview demo running at ${server.url}`);
-console.log(`serving sample files from ${SAMPLES_DIR}`);
+console.log(`serving media from   ${MEDIA_DIR}`);
+console.log(`serving samples from ${SAMPLES_DIR}`);
